@@ -12,10 +12,10 @@ Everything else in this file is detail. The work itself is one loop:
 2. **Pack it:** the unit's bytes and hashes, its parent's public contract, the rules that apply,
    the gates, and earlier evidence for the same input.
 3. **Run one pass:** an existing recipe first, the local Chrome model next, a larger model only for
-   what is left. A model answer is only a candidate; the gates decide. New code/refactoring/bugs:
-   recipe-scaffold missing call-logging stubs or test-only debug probes: WHAT, HOW, WHY, IN, OUT,
-   EFFECTS, COST and EXAMPLES. Driver runs them; reproduce red, drill down to first divergence;
-   fill/fix one method or file from logs through a recipe. Unresolved stubs HOLD, never fake success.
+   what is left. A model answer is only a candidate; the gates decide. New code and refactoring: a
+   recipe scaffolds stubs that log every call and state WHAT the method does, HOW, WHY, IN, OUT,
+   EFFECTS, COST and EXAMPLES; a driver runs them; each body is synthesized from that description
+   and its logged examples, one method per pass, and enters the source only through a recipe.
 4. **Gate it:** a gate that did not run, for any reason (not configured, skipped, no runner), has
    the result NOT_RUN: never FAIL, never PASS. Other results are PASS or FAIL. Run diff, lint,
    compile, tests, runtime, in that order, never failing fast (Maven `-fae`).
@@ -38,6 +38,18 @@ SYNEXIA-MOP-STUB-LOG-FILL-1 and SYNEXIA-MOP-LOCAL-CHROME-LLM-1, kept with `tools
 owner's private Synexia workspace. This repository's own rules, licences and history stay in force;
 never rebase or force-push the default branch; licensing is the owner's call. Policy record only:
 not evidence that any code here has been processed or verified.
+
+## Fix bugs from the log (owner, 2026-12-25)
+<!-- MOP-LOG-FIRST-FIX-2026-12-25-1 -->
+Bugs are fixed with the same drill-down logging that scaffolds new code. Reproduce the failure
+(red) on the pinned revision in a scratch copy. Add test-only debug probes, log lines at the failing
+unit's boundaries: entry, exit, each branch, each input and output, each dependency call. Rerun
+only the failing case and summarize its log cheapest first. Fix at the first divergence, the first
+logged line that breaks the contract: in the owning recipe or unit, entering the source only
+through a recipe, with a test that fails before the fix and passes after. Keep the log and its
+summary as evidence; remove the debug-only lines before review. A log line never changes behavior.
+Unresolved stubs HOLD, never fake success. Full rule: owner invariant SYNEXIA-LDD-1,
+sections 11 and 12, kept with the invariants above.
 
 # Repository agent instructions
 
@@ -102,3 +114,9 @@ LDD is mandatory for new development, repair, atomization and patternization, in
 
 This invariant governs implementation and documentation; it does not supersede stricter safety, privacy, licensing, repository-specific constraints or required approval gates.
 <!-- END SYNEXIA-LDD-INVARIANT-1 -->
+
+
+<!-- M3-DCD-LDD-1:2026-12-26 -->
+## Mandatory M3-DCD-LDD-1 — donor-first logging and scaffolding
+All bugs, documents, enhancements, proposals, tests, refactors and modules: pin contracts, search and compare existing licensed donor implementations/recipes before coding (reuse > compose > bridge > adapt > fork > typed gap). Apply M3/MOP, FAQDD, SYNEXIA-LDD, CPU-first parser/AST/knowledge compiler and Luhn/Sumy summaries; bounded untrusted CpuLLM only for residual. Drill Project>Module>Package>Class>Method>imports/caller/callee; scaffold typed WHAT/HOW/WHY/IN/OUT/EFFECTS/COST/EXAMPLES stubs and deterministic reproducer. Add scoped redacted structured debug logs with spans, correlation, contract/hash, branch/outcome/elapsed and next gate; compare good/bad traces and repair earliest violation, not by logging alone. Keep independent diff/lint/compile/tests/runtime/license/privacy verification, NOT_RUN != PASS; retain stricter nested AGENTS and upstream behavior. Maven-first, OpenAPI only for established HTTP bindings. Independently refine reusable recipes, record source-pinned evidence and deposit permitted work to GitHub and Drive; no archive or secrets. Policy presence != execution proof.
+<!-- /M3-DCD-LDD-1:2026-12-26 -->
